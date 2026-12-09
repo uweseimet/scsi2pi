@@ -58,7 +58,7 @@ void StorageDevice::Dispatch(ScsiCommand cmd)
 
 void StorageDevice::CheckWritePreconditions() const
 {
-    if (IsProtected()) {
+    if (IsProtected() || IsReadOnly()) {
         throw ScsiException(DATA_PROTECT, WRITE_PROTECTED);
     }
 }
@@ -351,7 +351,7 @@ int StorageDevice::ModeSense6() const
     int size = 0;
 
     // DEVICE SPECIFIC PARAMETER
-    if (IsProtected()) {
+    if (IsProtected() || IsReadOnly()) {
         buf[2] = 0x80;
     }
 
@@ -388,7 +388,7 @@ int StorageDevice::ModeSense10() const
     int size = 0;
 
     // DEVICE SPECIFIC PARAMETER
-    if (IsProtected()) {
+    if (IsProtected() || IsReadOnly()) {
         buf[3] = 0x80;
     }
 
