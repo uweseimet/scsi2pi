@@ -73,6 +73,12 @@ TEST(StorageDeviceTest, CheckWritePreconditions)
 
     device.SetProtected(true);
     EXPECT_THROW(device.CheckWritePreconditions(), ScsiException);
+
+    device.SetProtected(false);
+    device.CheckWritePreconditions();
+
+    device.SetReadOnly(true);
+    EXPECT_THROW(device.CheckWritePreconditions(), ScsiException);
 }
 
 TEST(StorageDeviceTest, PreventAllowMediumRemoval)
