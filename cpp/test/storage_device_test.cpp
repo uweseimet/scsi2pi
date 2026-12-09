@@ -503,17 +503,27 @@ TEST(StorageDeviceTest, ModeSense6)
     Dispatch(*device, MODE_SENSE_6);
     EXPECT_EQ(0x00, controller->GetBuffer()[2]) << "Wrong device-specific parameter";
 
-    device->SetReadOnly(false);
-    device->SetProtectable(true);
-    device->SetProtected(true);
     // No block descriptor
     controller->SetCdbByte(1, 0x08);
     controller->SetCdbByte(2, 0x3f);
     // ALLOCATION LENGTH
     controller->SetCdbByte(4, 255);
+    device->SetReadOnly(false);
+    device->SetProtectable(true);
+    device->SetProtected(true);
     Dispatch(*device, MODE_SENSE_6);
-    const auto &buf = controller->GetBuffer();
-    EXPECT_EQ(0x80, buf[2]) << "Wrong device-specific parameter";
+    EXPECT_EQ(0x80, controller->GetBuffer()[2]) << "Wrong device-specific parameter";
+
+    // No block descriptor
+    controller->SetCdbByte(1, 0x08);
+    controller->SetCdbByte(2, 0x3f);
+    // ALLOCATION LENGTH
+    controller->SetCdbByte(4, 255);
+    device->SetReadOnly(true);
+    device->SetProtectable(false);
+    device->SetProtected(false);
+    Dispatch(*device, MODE_SENSE_6);
+    EXPECT_EQ(0x80, controller->GetBuffer()[2]) << "Wrong device-specific parameter";
 
     // No block descriptor
     controller->SetCdbByte(1, 0x08);
@@ -596,7 +606,6 @@ TEST(StorageDeviceTest, ModeSense10)
     // ALLOCATION LENGTH
     controller->SetCdbByte(8, 255);
     Dispatch(*device, MODE_SENSE_10);
-    auto &buf = controller->GetBuffer();
     EXPECT_EQ(0x00, controller->GetBuffer()[3]) << "Wrong device-specific parameter";
 
     // No block descriptor
@@ -608,8 +617,18 @@ TEST(StorageDeviceTest, ModeSense10)
     device->SetProtectable(true);
     device->SetProtected(true);
     Dispatch(*device, MODE_SENSE_10);
-    buf = controller->GetBuffer();
-    EXPECT_EQ(0x80, buf[3]) << "Wrong device-specific parameter";
+    EXPECT_EQ(0x80, controller->GetBuffer()[3]) << "Wrong device-specific parameter";
+
+    // No block descriptor
+    controller->SetCdbByte(1, 0x08);
+    controller->SetCdbByte(2, 0x3f);
+    // ALLOCATION LENGTH
+    controller->SetCdbByte(8, 255);
+    device->SetReadOnly(true);
+    device->SetProtectable(false);
+    device->SetProtected(false);
+    Dispatch(*device, MODE_SENSE_10);
+    EXPECT_EQ(0x80, controller->GetBuffer()[3]) << "Wrong device-specific parameter";
 
     // No block descriptor
     controller->SetCdbByte(1, 0x08);
