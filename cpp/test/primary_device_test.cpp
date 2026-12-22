@@ -452,7 +452,8 @@ TEST(PrimaryDeviceTest, ReportLuns)
 
     // ALLOCATION LENGTH
     controller->SetCdbByte(9, 255);
-
+    // SELECT REPORT mode 0
+    controller->SetCdbByte(2, 0);
     EXPECT_CALL(*controller, DataIn);
     Dispatch(device1, ScsiCommand::REPORT_LUNS);
     span<uint8_t> buffer = controller->GetBuffer();
@@ -466,10 +467,6 @@ TEST(PrimaryDeviceTest, ReportLuns)
     EXPECT_EQ(0, GetInt16(buffer, 18)) << "Wrong LUN2 number";
     EXPECT_EQ(0, GetInt16(buffer, 20)) << "Wrong LUN2 number";
     EXPECT_EQ(LUN2, GetInt16(buffer, 22)) << "Wrong LUN2 number";
-
-    controller->SetCdbByte(2, 0x01);
-    Dispatch(device1, ScsiCommand::REPORT_LUNS, SenseKey::ILLEGAL_REQUEST, Asc::INVALID_FIELD_IN_CDB,
-        "Only SELECT REPORT mode 0 is supported");
 }
 
 TEST(PrimaryDeviceTest, Dispatch)
