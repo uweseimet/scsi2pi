@@ -242,21 +242,20 @@ void PrimaryDevice::Inquiry()
 
 void PrimaryDevice::ReportLuns() const
 {
-    // Only SELECT REPORT mode 0 is supported
-    if (GetCdbByte(2)) {
-        throw ScsiException(ILLEGAL_REQUEST, INVALID_FIELD_IN_CDB);
-    }
-
     const uint32_t allocation_length = GetCdbInt32(6);
 
     auto &buf = controller->GetBuffer();
     fill_n(buf.begin(), min(buf.size(), static_cast<size_t>(allocation_length)), 0);
 
     uint32_t size = 0;
-    for (int l = 0; l < 32; ++l) {
-        if (controller->GetDeviceForLun(l)) {
-            size += 8;
-            buf[size + 7] = static_cast<uint8_t>(l);
+
+    // Only SELECT REPORT modes != 1 must return a non-empty list
+    if (GetCdbByte(2) != 1) {
+        for (int l = 0; l < 32; ++l) {
+            if (controller->GetDeviceForLun(l)) {
+                size += 8;
+                buf[size + 7] = static_cast<uint8_t>(l);
+            }
         }
     }
 
