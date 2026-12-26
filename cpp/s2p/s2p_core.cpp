@@ -171,6 +171,8 @@ int S2p::Run(span<char*> args)
         return EXIT_FAILURE;
     }
 
+    SetExcludedTypes();
+
     controller_factory.SetFormatLimit(128);
     if (const string log_limit = property_handler.ConsumeProperty(PropertyHandler::LOG_LIMIT); !log_limit.empty()) {
         if (const int limit = ParseAsUnsignedInt(log_limit); limit == -1) {
@@ -322,8 +324,6 @@ int S2p::ParseProperties(const property_map &properties, bool ignore_conf)
         s2p_logger->info("Generating script file '{}'", script_file);
     }
 
-    SetExcludedTypes();
-
     MapExtensions();
 
     const string d = property_handler.ConsumeProperty(PropertyHandler::ENABLE_IRQS);
@@ -340,6 +340,8 @@ int S2p::ParseProperties(const property_map &properties, bool ignore_conf)
 
 void S2p::SetExcludedTypes() const
 {
+    assert(bus);
+
     const string excluded_types = property_handler.ConsumeProperty(PropertyHandler::EXCLUDED_TYPES);
     const auto &components = Split(excluded_types, ',');
 
